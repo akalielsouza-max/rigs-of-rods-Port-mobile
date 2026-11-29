@@ -95,17 +95,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         row.addView(b4, w);
         root.addView(row);
         LinearLayout row2 = new LinearLayout(this);
-        row2.setOrientation(LinearLayout.HORIZONTAL);
-        Button b5 = new Button(this);
-        b5.setText("RoR (cena)");
-        Button b6 = new Button(this);
-        b6.setText("RoR (+GUI)");
-        Button b7 = new Button(this);
-        b7.setText("RoR (menu)");
-        row2.addView(b5, w);
-        row2.addView(b6, w);
-        row2.addView(b7, w);
+        row2.addView(levelButton("RoR (cena)", 1), w);
+        row2.addView(levelButton("RoR (+GUI)", 2), w);
+        row2.addView(levelButton("RoR (menu)", 3), w);
         root.addView(row2);
+        LinearLayout row3 = new LinearLayout(this);
+        row3.addView(levelButton("GUI sem recorte", 4), w);
+        row3.addView(levelButton("GUI so cor", 5), w);
+        root.addView(row3);
 
         SurfaceView sv = new SurfaceView(this);
         sv.getHolder().addCallback(this);
@@ -205,8 +202,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         }
         String rorLog = readFile(new File(ContentInstaller.root(this), "user/logs/RoR.log"));
         if (rorLog != null && rorLog.length() > 0) {
-            if (rorLog.length() > 2000) {
-                rorLog = rorLog.substring(rorLog.length() - 2000);
+            if (rorLog.length() > 4500) {
+                rorLog = rorLog.substring(rorLog.length() - 4500);
             }
             log("--- RoR.log (final) ---");
             log(rorLog);
@@ -238,24 +235,6 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             @Override
             public void onClick(View v) {
                 stopOgre();
-            }
-        });
-        b5.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startRor(1);
-            }
-        });
-        b7.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startRor(3);
-            }
-        });
-        b6.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startRor(2);
             }
         });
         b4.setOnClickListener(new View.OnClickListener() {
@@ -333,6 +312,18 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         mode = 1;
         log("Iniciando OGRE...");
         handler.post(poll);
+    }
+
+    private Button levelButton(String text, final int level) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startRor(level);
+            }
+        });
+        return b;
     }
 
     private void startRor(int level) {
