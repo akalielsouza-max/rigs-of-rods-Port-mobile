@@ -111,7 +111,7 @@ static void installCrashHandlers() {
 static void rorMain(std::string base) {
     using namespace RoR;
     try {
-        addLog("Iniciador RoR: versao 2026-11-25-A (teste magenta no +GUI)");
+        addLog("Iniciador RoR: versao 2026-11-26-B (GUI: 2=magenta, 3=menu, 4=sem recorte, 5=so cor)");
         addLog("R1: criando as variaveis de configuracao do RoR (cVarSetupBuiltins)...");
         App::GetConsole()->cVarSetupBuiltins();
         App::GetAppContext()->SetUpThreads();
@@ -192,7 +192,9 @@ static void rorMain(std::string base) {
 
         if (g_level >= 2) {
             addLog("R8: interface do RoR (MyGUI + ImGui)...");
-            if (g_level == 2) setenv("ROR_IMGUI_DEBUG", "1", 1); // teste "+GUI": shader magenta e sem recorte
+            if (g_level == 2) setenv("ROR_IMGUI_DEBUG", "1", 1);      // shader magenta e sem recorte
+            if (g_level == 4) setenv("ROR_IMGUI_NOSCISSOR", "1", 1);  // shader normal, sem recorte
+            if (g_level == 5) setenv("ROR_IMGUI_DEBUG", "2", 1);      // so a cor dos vertices, sem recorte
             App::CreateGuiManager();
             addLog("R8 ok (interface criada)");
             {
@@ -229,7 +231,7 @@ static void rorMain(std::string base) {
         int frames = 0, last = 0;
         float lastFps = 0.f;
         auto prev = t0;
-        if (g_level >= 3) {
+        if (g_level == 3) {
             App::app_state->setVal((int)AppState::MAIN_MENU);
             App::GetGuiManager()->GameMainMenu.SetVisible(true);
         }
@@ -244,7 +246,7 @@ static void rorMain(std::string base) {
                 Ogre::FrameEvent ev;
                 ev.timeSinceLastFrame = dt;
                 Ogre::ImGuiOverlay::NewFrame(ev);
-                if (g_level == 2) {
+                if (g_level != 3) {
                     ImGui::SetNextWindowPos(ImVec2(20.f, 20.f));
                     ImGui::Begin("RoR Mobile", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
                     ImGui::Text("ImGui rodando no Android (GLES2)");
