@@ -92,13 +92,19 @@ varying vec4 vColour;
 varying vec2 vUV;
 void main() { gl_Position = worldViewProj * vertex; vColour = colour; vUV = uv0; })");
             HighLevelGpuProgramPtr fs = hm.createProgram("ImGui/FS", RGN_INTERNAL, "glsles", GPT_FRAGMENT_PROGRAM);
-            // ROR_IMGUI_DEBUG (so no teste "+GUI"): tudo magenta e sem recorte, para separar problemas de geometria e de textura
-            const bool dbg = getenv("ROR_IMGUI_DEBUG") != nullptr;
-            fs->setSource(dbg ? R"(precision mediump float;
+            // ROR_IMGUI_DEBUG=1: tudo magenta; =2: so a cor dos vertices (sem textura). Ambos sem recorte. Serve para separar problemas.
+            const char* dbg = getenv("ROR_IMGUI_DEBUG");
+            const bool magenta = dbg && dbg[0] == '1';
+            const bool colourOnly = dbg && dbg[0] == '2';
+            fs->setSource(magenta ? R"(precision mediump float;
 uniform sampler2D tex;
 varying vec4 vColour;
 varying vec2 vUV;
-void main() { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0) + 0.0 * vColour * texture2D(tex, vUV); })" : R"(precision mediump float;
+void main() { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0) + 0.0 * vColour * texture2D(tex, vUV); })" : colourOnly ? R"(precision mediump float;
+uniform sampler2D tex;
+varying vec4 vColour;
+varying vec2 vUV;
+void main() { gl_FragColor = vColour + 0.0 * texture2D(tex, vUV); })" : R"(precision mediump float;
 uniform sampler2D tex;
 varying vec4 vColour;
 varying vec2 vUV;
@@ -112,7 +118,7 @@ void main() { gl_FragColor = vColour * texture2D(tex, vUV); })");
     s2 = re.sub(r"(\n)([ \t]*mMaterial->load\(\);)", lambda m: "\n" + code + m.group(2), s, count=1)
     must(s2 != s, "imgui material")
     s2 = s2.replace("#include <OgreMaterialManager.h>", "#include <OgreMaterialManager.h>\n#include <OgreHighLevelGpuProgramManager.h>", 1)
-    s3 = s2.replace("rsys->setScissorTest(true, scissor.left", "rsys->setScissorTest(getenv(\"ROR_IMGUI_DEBUG\") == nullptr, scissor.left", 1)
+    s3 = s2.replace("rsys->setScissorTest(true, scissor.left", "rsys->setScissorTest((getenv(\"ROR_IMGUI_DEBUG\") == nullptr && getenv(\"ROR_IMGUI_NOSCISSOR\") == nullptr), scissor.left", 1)
     must(s3 != s2, "scissor")
     return s3
 edit("gui/imgui/OgreImGuiOverlay.cpp", p_imgui)
